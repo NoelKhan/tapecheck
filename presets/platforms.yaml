@@ -1,0 +1,140 @@
+# Casting-platform upload specs for self-tapes.
+#
+# Shared data: tapecheck builds this into dist/presets.json, and tape-qc can read the same file
+# (see tape-qc/ROADMAP.md). Corrections are welcome by pull request: change the value, the
+# source URL and the `verified` date together.
+#
+# Rules for this file:
+# - Every value comes from the platform's own public help pages, quoted in `sources`.
+# - `verified` is the date someone last read those pages. tapecheck shows it on every result.
+# - Anything a page does not state is null, and anything we could not confirm is listed under
+#   `unconfirmed`. Never guess a limit: a wrong preset costs an actor an audition.
+# - When two of a platform's own pages disagree, the stricter value is used and the conflict is
+#   written down under `conflicts`.
+#
+# Fields:
+#   max_size_mb      upload cap per file, in MB (10^6 bytes); null = no cap published
+#   max_seconds      duration cap; null = none published (the casting brief usually sets one)
+#   formats.accepted file extensions the platform lists on every page we read
+#   formats.disputed extensions listed on some of its pages but not others (amber, not red)
+#   recommended      resolution the platform suggests (tapecheck --package scales down to it)
+#   naming           filename template; fields: first last role project scene take
+#   naming_source    "platform" if the platform asks for it, "tapecheck default" otherwise
+#   hdr              "avoid" if the platform says to switch HDR off
+
+platforms:
+  actors-access:
+    name: Actors Access (Eco Cast)
+    verified: 2026-12-13
+    max_size_mb: 500
+    max_seconds: null
+    formats:
+      accepted: [mp4, mov, m4v]
+      disputed: []
+    recommended: { height: null }
+    naming: "{last}_{first}_{role}"
+    naming_source: tapecheck default
+    hdr: null
+    notes: >-
+      Eco Cast says it accepts "many video, audio, image, and document file formats" without a
+      list, so tapecheck only treats MP4/MOV/M4V as safe and warns (amber) on anything else.
+      Casting directors' invitations often add their own naming and length rules.
+    conflicts:
+      - The actor-facing article says each file must be under 500 MB; the talent-representative
+        article (modified 2026-08-05) says up to 1 GB. tapecheck uses the stricter 500 MB.
+    unconfirmed: [formats, max_seconds, recommended]
+    sources:
+      - url: https://actorsaccess.freshdesk.com/support/solutions/articles/17000057337
+        title: "ACTORS: How to Respond to an Eco Cast self-tape Invitation"
+        page_modified: 2025-10-17
+        read: 2026-12-13
+      - url: https://actorsaccess.freshdesk.com/support/solutions/articles/17000056259-how-to-respond-to-eco-cast-invitations
+        title: "TALENT REPRESENTATIVES: How to Respond to Eco Cast self-tape Invitations"
+        page_modified: 2026-08-05
+        read: 2026-12-13
+      - url: https://actorsaccess.freshdesk.com/support/solutions/articles/17000092190-actors-tips-for-shooting-self-tape-auditions
+        title: "ACTORS: Tips for Shooting Self-Tape Auditions"
+        page_modified: 2022-01-07
+        read: 2026-12-13
+
+  casting-networks:
+    name: Casting Networks
+    verified: 2026-12-13
+    max_size_mb: 300
+    max_seconds: null
+    formats:
+      accepted: [mp4, mov]
+      disputed: [m4v, mkv]
+    recommended: { height: 720 }
+    naming: "{last}_{first}_{role}"
+    naming_source: tapecheck default
+    hdr: null
+    notes: >-
+      Casting Networks recommends 720p (HD), and 480p for long videos or upload trouble.
+    conflicts:
+      - One article lists mov, mkv and mp4; the upload-error article lists MP4, MOV and M4V.
+        Only MP4 and MOV are on both, so M4V and MKV get an amber.
+      - A search-engine snippet of the same article showed 600 MB; the live page read on
+        2026-12-13 says 300 MB. tapecheck uses 300 MB.
+    unconfirmed: [max_seconds]
+    sources:
+      - url: https://support.castingnetworks.com/en/articles/11226753
+        title: "TALENT: What are the Accepted Media File Types, Sizes, and Resolutions?"
+        page_modified: null
+        read: 2026-12-13
+      - url: https://support.castingnetworks.com/en/articles/11240769
+        title: Why am I getting an error when uploading my media?
+        page_modified: null
+        read: 2026-12-13
+
+  spotlight:
+    name: Spotlight
+    verified: 2026-12-13
+    max_size_mb: null
+    max_seconds: null
+    formats:
+      accepted: [mp4, mov, webm, mkv, avi, mpeg, mpg, wmv, 3gp, 3g2]
+      disputed: [m4v]
+    recommended: { height: 720 }
+    naming: "{first}_{last}_{project}_{role}_{scene}"
+    naming_source: platform
+    hdr: avoid
+    notes: >-
+      Spotlight says uploads "should not be affected by file size" and suggests 720p is more than
+      sufficient. Its export steps suggest naming the file with the performer's name, project
+      name, title and scene, and switching HDR off on iPhone.
+    conflicts:
+      - The technical-specifications article lists M4V; the self-tape guide does not.
+    unconfirmed: [max_size_mb, max_seconds]
+    sources:
+      - url: https://support.spotlight.com/en/articles/11812545
+        title: "Performer Support: Self-Tape Technical Specifications & Troubleshooting Tips"
+        page_modified: null
+        read: 2026-12-13
+      - url: https://www.spotlight.com/members/self-tapes-guide-for-performers/
+        title: Spotlight Self-Tape Guide for Represented Performers
+        page_modified: null
+        read: 2026-12-13
+
+  weaudition:
+    name: WeAudition
+    verified: 2026-12-13
+    max_size_mb: null
+    max_seconds: null
+    formats:
+      accepted: []
+      disputed: []
+    recommended: { height: null }
+    naming: "{last}_{first}_{role}"
+    naming_source: tapecheck default
+    hdr: null
+    notes: >-
+      WeAudition's public FAQ publishes no upload size, format or naming rules. This preset only
+      runs the sound and length checks; please send a correction if you know the limits.
+    conflicts: []
+    unconfirmed: [max_size_mb, max_seconds, formats, recommended, naming]
+    sources:
+      - url: https://weaudition.com/faq
+        title: WeAudition FAQ
+        page_modified: null
+        read: 2026-12-13

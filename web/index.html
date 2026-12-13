@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>tapecheck: check your self-tape before you upload it</title>
+    <meta
+      name="description"
+      content="Drop a self-tape and check it against Actors Access, Casting Networks, Spotlight or WeAudition upload specs. It runs in your browser: nothing is uploaded."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' blob: data:"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>tapecheck</h1>
+      <p class="lede">
+        Check a self-tape against the casting platform's upload spec before you send it: loudness, clipping, room noise,
+        dead air, length, file size and format. <strong>Your video never leaves this tab.</strong> The analysis runs in
+        your browser with ffmpeg compiled to WebAssembly; there is no server to upload to.
+      </p>
+    </header>
+
+    <main>
+      <section id="setup" aria-labelledby="setup-h">
+        <h2 id="setup-h">1. Where is it going?</h2>
+        <label
+          >Platform
+          <select id="platform"></select
+        ></label>
+        <div id="platform-card" class="card"></div>
+        <details>
+          <summary>Brief limits and file name (optional)</summary>
+          <div class="grid">
+            <label>Max length (s) <input id="max-seconds" type="number" min="1" step="1" inputmode="numeric" /></label>
+            <label>Min length (s) <input id="min-seconds" type="number" min="0" step="1" inputmode="numeric" /></label>
+            <label
+              >Size cap (MB), if the brief is stricter <input id="max-size" type="number" min="0.1" step="any"
+            /></label>
+            <label>First name <input id="first" autocomplete="given-name" /></label>
+            <label>Last name <input id="last" autocomplete="family-name" /></label>
+            <label>Role <input id="role" /></label>
+            <label>Project <input id="project" /></label>
+            <label>Scene <input id="scene" /></label>
+          </div>
+        </details>
+      </section>
+
+      <section aria-labelledby="drop-h">
+        <h2 id="drop-h">2. Drop your take</h2>
+        <label id="drop" class="drop" tabindex="0">
+          <input id="file" type="file" accept="video/*,.mov,.mp4,.m4v,.mkv,.webm,.avi" />
+          <span>Drop a video here, or click to choose one.</span>
+        </label>
+        <p id="status" role="status" aria-live="polite"></p>
+        <progress id="progress" max="1" value="0" hidden></progress>
+      </section>
+
+      <section id="results" aria-labelledby="results-h" hidden>
+        <h2 id="results-h">3. Result</h2>
+        <p id="overall" class="overall"></p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Check</th>
+              <th scope="col">Result</th>
+              <th scope="col">Value</th>
+              <th scope="col">Target</th>
+            </tr>
+          </thead>
+          <tbody id="checks"></tbody>
+        </table>
+        <div id="package-box" class="card">
+          <h3>Package it</h3>
+          <p>
+            One click trims the dead air (keeping 0.4 s either side), normalises loudness to -16 LUFS with a -1.5 dBTP
+            ceiling (two-pass loudnorm), scales to the platform's recommended size, encodes H.264/AAC MP4 under the size
+            cap and names the file <code id="out-name"></code>.
+          </p>
+          <button id="package" type="button">Package</button>
+          <p id="package-note" class="note"></p>
+          <a id="download" hidden download>Download</a>
+        </div>
+      </section>
+
+      <section aria-labelledby="limits-h">
+        <h2 id="limits-h">Honest limits</h2>
+        <ul>
+          <li>
+            Platform limits change without notice. Every preset shows the date we last read the platform's help pages
+            and links to them; anything a platform does not publish is marked <em>unconfirmed</em> and is not checked.
+          </li>
+          <li>
+            The sound checks are measurements, not taste. A green result means the file is technically fine, not that
+            the performance or the framing is.
+          </li>
+          <li>Framing, face exposure and eyeline are not checked yet (planned with an in-browser face detector).</li>
+          <li>
+            Big phone videos are slow: ffmpeg in a browser tab is several times slower than on your computer's own
+            ffmpeg, and a 4-minute 1080p take can take minutes to check. Packaging is offered on desktop browsers only,
+            because phones (iPhones especially) can run out of memory re-encoding.
+          </li>
+          <li>
+            The packaged file is re-encoded once. If you already export carefully from an editor, use it as a check
+            only.
+          </li>
+        </ul>
+        <p class="note">
+          The thresholds come from <a href="https://github.com/NoelKhan/tape-qc">tape-qc</a>. Platform presets live in
+          <code>presets/platforms.yaml</code>; corrections by pull request are welcome.
+        </p>
+      </section>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
