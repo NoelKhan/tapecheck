@@ -1,5 +1,7 @@
 # tapecheck
 
+**Try it: https://noelkhan.github.io/tapecheck/**
+
 Drop a self-tape into a web page and find out whether it will pass the casting platform's upload
 spec: loudness, true peak, clipping, room noise, dead air, length, file size and format. Then
 press one button to trim the dead air, normalise the sound, rename the file and re-encode it
@@ -121,19 +123,22 @@ Tests:
   every verdict. It packages an oversized take and checks the download with the system ffmpeg:
   it must be under the cap, about -16 LUFS, trimmed, and H.264/AAC.
 
-## Deploying (not done yet)
+## Use it
 
-It is a static site, so any static host works. The planned host is GitHub Pages from the public
-copy:
+Live at **https://noelkhan.github.io/tapecheck/**. Open it, pick your casting platform and drop
+in a take.
 
-1. `npm ci && npm run build`
-2. publish `dist/` (it includes `.nojekyll`) with `actions/upload-pages-artifact` +
-   `actions/deploy-pages`, or any static host
-3. point `tapecheck.app` at it (a `CNAME` file in `dist/` plus DNS)
+## Deploying
+
+It is a static site, so any static host works. The public copy deploys itself to GitHub Pages:
+`.github/workflows/pages.yml` runs `npm ci && npm run build` and publishes `dist/` (it includes
+`.nojekyll`) with `actions/upload-pages-artifact` and `actions/deploy-pages` on every push to
+`main`. To host it elsewhere, build it the same way and serve `dist/`. A custom domain such as
+`tapecheck.app` would need a `CNAME` file in `dist/` plus DNS.
 
 No COOP/COEP headers are needed because the single-threaded core does not use
 SharedArrayBuffer. The page sets a strict Content-Security-Policy, and every script and wasm file
-is same-origin. Publishing needs the owner's go-ahead.
+is same-origin.
 
 ## Honest limits
 
